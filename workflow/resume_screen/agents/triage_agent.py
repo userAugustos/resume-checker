@@ -43,7 +43,6 @@ class TriageAgent:
         )
         output, model = call_json(
             model=STRONG,
-            effort="medium",
             system=(
                 "You plan how one resume will be analysed. You do not judge the candidate and you give no scores. "
                 "For each criterion you say how much evidence the resume seems to hold and which lenses from the menu "

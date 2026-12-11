@@ -82,7 +82,6 @@ class CandidateAgent:
             "requirement": requirement,
             "lens": lens,
             "model": model,
-            "effort": "xhigh" if lens == "tiebreak" else "high",
             "view": view,
         })
 
@@ -111,7 +110,7 @@ class CandidateAgent:
         menu = {lens["id"]: lens for lens in run["plan"]["lens_menu"]}
         calls = [
             (criterion["id"], lens_id, view, CriterionScorer().score(
-                payload=scorer_payload(text, criterion, menu[lens_id], model, "high", view)
+                payload=scorer_payload(text, criterion, menu[lens_id], model, view)
             ))
             for criterion, lens_id, view, model in specs
         ]

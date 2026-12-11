@@ -168,7 +168,6 @@ class PlanAgent:
         def make_call(bad):
             return call_json(
                 model=STRONG,
-                effort="high",
                 system="You read a job description and list its HARD requirements: only the items the document itself marks as required (for example a 'Required' heading, '(required)', 'must', bold or highlighted text the document says marks requirements). Preferences, nice-to-haves and duties are not hard requirements. " + QUOTE_RULE,
                 document_blocks=[("job_description", jd)],
                 task=(
@@ -193,7 +192,6 @@ class PlanAgent:
         def make_call(bad):
             return call_json(
                 model=STRONG,
-                effort="high",
                 system="You turn a hiring rubric written in prose into distinct, non-overlapping scoring criteria. You do not weigh them. " + QUOTE_RULE,
                 document_blocks=[("rubric", rubric), ("job_description", payload["jd_text"])],
                 task=(
@@ -225,7 +223,6 @@ class PlanAgent:
         def make_call(bad):
             return call_json(
                 model=STRONG,
-                effort="high",
                 system=(
                     "You decide how much the rubric's author cares about each criterion, as a tier: essential, major, "
                     "moderate or minor. You do not produce numbers; arithmetic turns tiers into weights later. "
@@ -259,7 +256,6 @@ class PlanAgent:
         )
         output, model = call_json(
             model=STRONG,
-            effort="medium",
             system=(
                 "You design how a resume screen will run, before any resume is read. Each scoring call sees one "
                 "candidate and one criterion through one point of view (a lens). You choose the lenses worth paying "

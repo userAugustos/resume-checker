@@ -26,7 +26,6 @@ class CriterionScorer:
         def make_call(bad):
             return call_json(
                 model=payload["model"],
-                effort=payload["effort"],
                 system=(
                     "You score ONE candidate on ONE criterion, from 1 to 5, against the anchors given. You see no other "
                     "criterion and no other candidate. Your point of view: " + lens["instruction"] + " A score must rest on "

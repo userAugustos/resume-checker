@@ -117,7 +117,7 @@ class Workflow:
                 specs = escalation_view_specs(criteria[criterion_id], candidate["lens_plan"][criterion_id], len(candidate["views"][criterion_id]), allowed)
                 phase = f"close_call_{number}"
                 jobs.append((key, criterion_id, phase, [
-                    (lens_id, view, CriterionScorer().score(payload=scorer_payload(candidate["visible_text"], criterion, menu[lens_id], model, "high", view)))
+                    (lens_id, view, CriterionScorer().score(payload=scorer_payload(candidate["visible_text"], criterion, menu[lens_id], model, view)))
                     for criterion, lens_id, view, model in specs
                 ]))
                 targets.append({"candidate": key, "criterion": criterion_id, "views_added": allowed})

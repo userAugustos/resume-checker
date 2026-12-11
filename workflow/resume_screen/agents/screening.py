@@ -5,8 +5,8 @@ import math
 import re
 import unicodedata
 
-STRONG = "gpt-5.5"
-FAST = "gpt-5.4-mini"
+STRONG = "moonshotai/Kimi-K3"
+FAST = "deepseek-ai/DeepSeek-V4.1-Flash"
 
 QUESTIONS = [
     {
@@ -194,13 +194,12 @@ def resolve_lenses(triage, defaults, plan, weight_rows, max_views):
 CRITERION_FIELDS = ("id", "name", "definition", "anchor_1", "anchor_3", "anchor_5", "evidence_to_look_for")
 
 
-def scorer_payload(resume_text, criterion, lens, model, effort, view):
+def scorer_payload(resume_text, criterion, lens, model, view):
     return {
         "resume_text": resume_text,
         "criterion": {k: criterion[k] for k in CRITERION_FIELDS},
         "lens": lens,
         "model": model,
-        "effort": effort,
         "view": view,
     }
 

@@ -1,4 +1,5 @@
 import json
+import os
 
 import openai
 
@@ -27,40 +28,38 @@ class StageError(RuntimeError):
 def client():
     global _client
     if _client is None:
-        _client = openai.OpenAI(max_retries=6, timeout=900)
+        _client = openai.OpenAI(
+            base_url=os.environ["CANYONOS_MODEL_URL"],
+            api_key=os.environ["CANYONOS_MODEL_KEY"],
+            max_retries=6,
+            timeout=900,
+        )
     return _client
 
 
-def call_json(*, model, effort, system, document_blocks, task, schema, max_tokens=32000):
-    """One structured model call; returns (output, model that served it). document_blocks come
-    first so calls on the same candidate share a cacheable prefix, and never hold more than one
-    candidate's material."""
+def call_json(*, model, system, document_blocks, task, schema, max_tokens=32000):
+    """One structured model call through the CanyonOS model gateway, which serves only chat
+    completions; returns (output, model that served it). document_blocks come first so calls on
+    the same candidate share a cacheable prefix, and never hold more than one candidate's
+    material."""
     documents = "\n\n".join(f"<{title}>\n{text}\n</{title}>" for title, text in document_blocks)
-    response = client().responses.create(
+    response = client().chat.completions.create(
         model=model,
-        instructions=f"{system}\n\n{UNTRUSTED_DATA_RULE}",
-        input=[{"role": "user", "content": [
-            {"type": "input_text", "text": documents},
-            {"type": "input_text", "text": task},
-        ]}],
-        reasoning={"effort": effort},
-        max_output_tokens=max_tokens,
-        text={"format": {"type": "json_schema", "name": "result", "schema": schema, "strict": True}},
-        store=False,
+        messages=[
+            {"role": "system", "content": f"{system}\n\n{UNTRUSTED_DATA_RULE}"},
+            {"role": "user", "content": f"{documents}\n\n{task}"},
+        ],
+        max_tokens=max_tokens,
+        response_format={"type": "json_schema", "json_schema": {"name": "result", "schema": schema, "strict": True}},
     )
-    if response.status == "incomplete":
-        reason = getattr(response.incomplete_details, "reason", None)
-        raise StageError(f"model stopped before the JSON was complete: {reason}")
-    refusal = next(
-        (part.refusal for item in response.output if item.type == "message"
-         for part in item.content if part.type == "refusal"),
-        None,
-    )
-    if refusal:
-        raise StageError(f"model refused: {refusal}")
-    if not response.output_text:
+    choice = response.choices[0]
+    if choice.finish_reason == "length":
+        raise StageError("model stopped before the JSON was complete: max_tokens")
+    if getattr(choice.message, "refusal", None):
+        raise StageError(f"model refused: {choice.message.refusal}")
+    if not choice.message.content:
         raise StageError("model returned no text")
-    return json.loads(response.output_text), response.model or model
+    return json.loads(choice.message.content), response.model or model
 
 
 def with_quote_repair(make_call, bad_quotes_of):

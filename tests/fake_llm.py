@@ -59,9 +59,9 @@ def _topic(text):
 CALLS = []
 
 
-def fake_call_json(*, model, effort, system, document_blocks, task, schema, max_tokens=32000):
+def fake_call_json(*, model, system, document_blocks, task, schema, max_tokens=32000):
     docs = dict(document_blocks)
-    CALLS.append({"schema": schema, "model": model, "effort": effort, "documents": docs})
+    CALLS.append({"schema": schema, "model": model, "documents": docs})
     return respond(schema, docs, task, system), model
 
 

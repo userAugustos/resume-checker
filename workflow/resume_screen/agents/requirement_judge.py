@@ -34,7 +34,6 @@ class RequirementJudge:
         def make_call(bad):
             return call_json(
                 model=payload["model"],
-                effort=payload["effort"],
                 system=(
                     "You check ONE hard requirement against ONE candidate's resume. Nothing else about the candidate "
                     "matters to you. 'met' needs a quote that shows it. 'not_met' means the text shows the candidate "

@@ -1,7 +1,7 @@
 strong:
-  model_id: gpt-5.5
+  model_id: moonshotai/Kimi-K3
   max_tokens: 32000
 
 fast:
-  model_id: gpt-5.4-mini
+  model_id: deepseek-ai/DeepSeek-V4.1-Flash
   max_tokens: 32000

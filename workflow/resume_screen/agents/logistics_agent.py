@@ -52,7 +52,6 @@ class LogisticsAgent:
         def make_call(bad):
             return call_json(
                 model=FAST,
-                effort="medium",
                 system="You check whether a resume already answers a few logistics questions. An answer must be stated, not guessed: a US address does not answer a visa question, and a current job does not answer a start date. " + QUOTE_RULE,
                 document_blocks=[("resume", resume)],
                 task=f"Questions:\n{_questions_text(payload['questions'])}\n\nFor each question say whether the resume answers it, a one-line summary of the answer, and the verbatim quote (empty when not answered)." + repair_note(bad),
@@ -68,7 +67,6 @@ class LogisticsAgent:
         def make_call(bad):
             return call_json(
                 model=FAST,
-                effort="medium",
                 system="You read a candidate's written answers to logistics questions and record what each answer says. " + QUOTE_RULE,
                 document_blocks=[("candidate_answers", answers)],
                 task=f"Questions:\n{_questions_text(payload['questions'])}\n\nFor each question say whether the answers file answers it, a one-line summary, and the verbatim quote from the answers file (empty when not answered)." + repair_note(bad),
