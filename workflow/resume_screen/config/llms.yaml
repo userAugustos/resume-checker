@@ -1,0 +1,7 @@
+strong:
+  model_id: gpt-5.5
+  max_tokens: 32000
+
+fast:
+  model_id: gpt-5.4-mini
+  max_tokens: 32000

@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "screen-web",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "screen-web", "--port", "8765"],
+      "port": 8765,
+      "url": "http://127.0.0.1:8765"
+    },
+    {
+      "name": "screen-web-machine",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "screen-web", "--port", "8766", "--machine", "resume-screen"],
+      "port": 8766,
+      "url": "http://127.0.0.1:8766"
+    }
+  ]
+}

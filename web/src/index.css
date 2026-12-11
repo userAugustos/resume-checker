@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #edf0f3;
+  --color-sheet: #ffffff;
+  --color-ink: #14213a;
+  --color-slate: #5e6b7d;
+  --color-rule: #d3d9e0;
+  --color-mark: #f2e35b;
+  --color-flag: #b3261e;
+  --color-met: #2e7d50;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+}
+
+@layer components {
+  .highlight {
+    background-image: linear-gradient(transparent 42%, var(--color-mark) 42%, var(--color-mark) 94%, transparent 94%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .highlight-sweep {
+    animation: sweep 600ms ease-out both;
+  }
+
+  .struck {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-flag);
+    text-decoration-thickness: 2px;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight-sweep {
+    animation: none;
+  }
+}

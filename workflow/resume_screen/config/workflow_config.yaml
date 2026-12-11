@@ -1,0 +1,170 @@
+agents:
+- name: Workflow
+  entrypoint: agents/workflow.py
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 1024
+  functions:
+  - name: screen
+    arguments:
+    - name: jd_docx
+      type: str
+    - name: rubric_docx
+      type: str
+    - name: resumes
+      type: list
+    - name: answers
+      type: dict
+    - name: settings
+      type: dict
+    returns:
+      type: dict
+- name: CandidateAgent
+  entrypoint: agents/candidate_agent.py
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: screen
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: DocumentAgent
+  entrypoint: agents/document_agent.py
+  requirements:
+  - pymupdf>=1.24
+  - python-docx>=1.2.0
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 1024
+  functions:
+  - name: read_docx
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+  - name: read_resume
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: PlanAgent
+  entrypoint: agents/plan_agent.py
+  requirements: &id001
+  - openai>=2.0,<3
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: requirements
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+  - name: rubric_criteria
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+  - name: rubric_weights
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+  - name: run_plan
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: LogisticsAgent
+  entrypoint: agents/logistics_agent.py
+  requirements: *id001
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: scan_resume
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+  - name: read_answers
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: AdversaryAgent
+  entrypoint: agents/adversary_agent.py
+  requirements: *id001
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: inspect
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: TriageAgent
+  entrypoint: agents/triage_agent.py
+  requirements: *id001
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: triage
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: RequirementJudge
+  entrypoint: agents/requirement_judge.py
+  requirements: *id001
+  replicas: 1
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: judge
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+- name: CriterionScorer
+  entrypoint: agents/criterion_scorer.py
+  requirements: *id001
+  replicas: 2
+  resources:
+    cpu: 1
+    memory: 512
+  functions:
+  - name: score
+    arguments:
+    - name: payload
+      type: dict
+    returns:
+      type: dict
+endpoint:
+  routes:
+  - agent: Workflow
+    method: screen
