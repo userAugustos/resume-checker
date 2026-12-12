@@ -17,6 +17,7 @@ def parse_args(argv):
     parser.add_argument("--scoring-calls", type=int, help="scoring calls per candidate, the same for every candidate (default 3 per criterion)")
     parser.add_argument("--extra-calls", type=int, help="tie-break, disagreement and close-call calls per candidate (default 2 per criterion)")
     parser.add_argument("--machine", help="screen on the workflow deployed to this CanyonOS machine instead of the local stack")
+    parser.add_argument("--deployment", metavar="URL", help="screen on a CanyonOS platform deployment, at the call URL its page gives")
     parser.add_argument("--max-cost", type=float, help="the most this request may spend, in dollars; CanyonOS enforces it")
     return parser.parse_args(argv)
 
@@ -116,7 +117,7 @@ def main(argv=None):
     }
     print(f"Screening {len(arguments['resumes'])} resumes on CanyonOS...", flush=True)
     try:
-        result = run_screen(connect(args.machine), folder, arguments, args.max_cost, lambda rid, state: print(f"  request {rid}: {state}", flush=True))
+        result = run_screen(connect(args.machine, args.deployment), folder, arguments, args.max_cost, lambda rid, state: print(f"  request {rid}: {state}", flush=True))
     except RequestFailed as exc:
         raise SystemExit(str(exc))
 

@@ -16,6 +16,7 @@ import yaml
 WORKFLOW_FOLDER = Path(__file__).resolve().parent.parent / "workflow" / "resume_screen"
 RECORDS = Path.home() / ".canyonos" / "workflows"
 MCP = Path.home() / ".canyonos" / "mcp"
+KEYS = Path.home() / ".canyonos" / "keys"
 MACHINE_API_PORT = 8080
 ROOT_CALL = ".Workflow.screen"
 TERMINAL_STATES = {"done", "error"}
@@ -66,7 +67,10 @@ class CanyonOS:
         """The request's blocks (one per agent call and per model call, with cost and tokens) and
         the finished futures of the workflow since it started, which carry each call's parent.
         CanyonOS writes them a little after the request reports done, so this waits until the
-        Workflow.screen call, which finishes last, is in both."""
+        Workflow.screen call, which finishes last, is in both. A platform deployment serves no
+        trace."""
+        if not self.group_id:
+            raise RequestFailed("this deployment serves no request trace")
         base = f"{self.api}/v1/workflow-groups/{self.group_id}/workflows/{self.workflow_id}"
         deadline = time.time() + wait_seconds
         while True:
@@ -96,7 +100,10 @@ class CanyonOS:
                 continue
             if response.status_code >= 400:
                 raise RequestFailed(f"{method} {url} answered {response.status_code}: {response.text[:500]}")
-            return response.json()
+            try:
+                return response.json()
+            except json.JSONDecodeError:
+                raise RequestFailed(f"{method} {url} answered {response.status_code} with no JSON: {response.text[:200]!r}")
         raise RequestFailed(f"{method} {url} kept failing")
 
 
@@ -114,12 +121,14 @@ def _unwrap(result):
     return result
 
 
-def connect(machine=None):
-    """The deployed workflow, from `canyonos status` and the workflow group's record, or from a
-    machine's record when machine names one. SCREEN_ROUTE_URL and SCREEN_API_KEY override what
-    they find on this computer."""
+def connect(machine=None, deployment=None):
+    """The deployed workflow, from `canyonos status` and the workflow group's record, from a
+    machine's record when machine names one, or at a platform deployment's call URL. SCREEN_ROUTE_URL
+    and SCREEN_API_KEY override what they find on this computer."""
     if machine:
         return connect_machine(machine)
+    if deployment:
+        return connect_deployment(deployment)
     status = _status() or {}
     group = status.get("workflow_group") or ""
     record = yaml.safe_load((RECORDS / group / "workflow_group.yaml").read_text()) if group else {}
@@ -217,6 +226,23 @@ def _pinned_known_hosts(machine):
             out.write(f"{machine['host']} {parts[1]} {parts[2]}\n")
         return path
     raise SystemExit(f"{machine['name']} at {machine['host']} did not offer an {machine['host_key_type']} host key.")
+
+
+def connect_deployment(url):
+    """A deployment on the CanyonOS platform (Stage or Production), at the call URL its page gives:
+    .../deployments/<deployment id>/<workflow id>. Its key is SCREEN_API_KEY, else the only key
+    saved in ~/.canyonos/keys."""
+    route = url.rstrip("/")
+    api_key = os.environ.get("SCREEN_API_KEY") or _only_saved_key()
+    return CanyonOS(route, route.rsplit("/", 1)[0] + "/status", api_key, None, route.rsplit("/", 1)[1],
+                    destination="the CanyonOS platform")
+
+
+def _only_saved_key():
+    keys = sorted(KEYS.glob("*.key")) if KEYS.is_dir() else []
+    if len(keys) != 1:
+        raise SystemExit(f"Set SCREEN_API_KEY to a CanyonOS API key: {KEYS} holds {len(keys)} saved keys, not exactly one.")
+    return keys[0].read_text().strip()
 
 
 def connect_machine(name):
